@@ -9,7 +9,7 @@ public class RMIClient {
         try {
             Registry registry = LocateRegistry.getRegistry("localhost", 1099);
 
-            // Cast to the remote interface...
+            // Cast to the remote INTERFACE...
             RemoteKVStore service =
                     (RemoteKVStore) registry.lookup("RMIKVStore");
 
