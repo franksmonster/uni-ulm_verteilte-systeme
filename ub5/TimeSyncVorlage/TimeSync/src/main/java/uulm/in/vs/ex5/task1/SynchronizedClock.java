@@ -1,6 +1,7 @@
 package uulm.in.vs.ex5.task1;
 
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -16,6 +17,8 @@ import org.zeromq.ZMQ;
 public class SynchronizedClock implements Clock {
 	
 	private ScheduledExecutorService scheduler;
+	private int initDelayMS = 0;
+	private int periodMS = 1000;
 	
 	private BaseClock baseClock;
 	private int numReq = 0;
@@ -36,6 +39,11 @@ public class SynchronizedClock implements Clock {
     	// Creates the scheduler instance.
     	scheduler = Executors.newSingleThreadScheduledExecutor();
     	
+    	Future<?> syncFuture = scheduler.scheduleAtFixedRate(
+    				syncWithJeroMQServer(), 
+    				initDelayMS, 
+    				periodMS, 
+    				TimeUnit.MILLISECONDS);
     	
     	JeroMQConnectToServer(context, host);
     	
@@ -58,6 +66,12 @@ public class SynchronizedClock implements Clock {
         numReq = numRequests;
         
     	scheduler = Executors.newSingleThreadScheduledExecutor();
+    	
+    	Future<?> syncFuture = scheduler.scheduleAtFixedRate(
+				syncWithJeroMQServer(), 
+				initDelayMS, 
+				periodMS, 
+				TimeUnit.MILLISECONDS);
         
     	JeroMQConnectToServer(context, host);
 
@@ -76,7 +90,9 @@ public class SynchronizedClock implements Clock {
     /**
      * 
      */
-    private void syncWithJeroMQServer() {
+    private Runnable syncWithJeroMQServer() {
+    	
+		return baseClock;
     	
     	
     }
