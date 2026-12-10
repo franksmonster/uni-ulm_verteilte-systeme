@@ -1,4 +1,4 @@
-package vs_ub1_java_sockets;
+package ub1;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
