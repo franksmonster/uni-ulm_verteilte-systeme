@@ -134,6 +134,11 @@ public class SynchronizedClock implements Clock {
     	String serverResponse;
     	
     	long serverTimeMS = 0;
+    	
+    	if (socket == null) {
+    		System.err.println("No connection to server established!");
+    		return 0;
+    	}
 
     	socket.send(clientRequest.getBytes());
     	serverResponse = socket.recvStr();
