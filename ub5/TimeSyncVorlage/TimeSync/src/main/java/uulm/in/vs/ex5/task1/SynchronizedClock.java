@@ -51,7 +51,7 @@ public class SynchronizedClock implements Clock {
     }
 
     /**
-     * Connects to the JeroMQ-Server but does not request a timestamp rigth 
+     * Connects to the JeroMQ-Server but does not request a timestamp right 
      * away but initializes the clock with start.
      * 
      * @param context
