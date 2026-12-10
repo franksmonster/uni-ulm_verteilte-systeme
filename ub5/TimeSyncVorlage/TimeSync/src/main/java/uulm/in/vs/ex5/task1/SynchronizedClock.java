@@ -39,17 +39,15 @@ public class SynchronizedClock implements Clock {
     	// Creates the scheduler instance.
     	scheduler = Executors.newSingleThreadScheduledExecutor();
     	
+    	JeroMQConnectToServer(context, host);
+    	
+    	JeroMQRequestServerTime();
+    	
     	Future<?> syncFuture = scheduler.scheduleAtFixedRate(
     				syncWithJeroMQServer(), 
     				initDelayMS, 
     				periodMS, 
     				TimeUnit.MILLISECONDS);
-    	
-    	JeroMQConnectToServer(context, host);
-    	
-    	JeroMQRequestServerTime();
-    	
-    	//TODO
     }
 
     /**
@@ -67,16 +65,13 @@ public class SynchronizedClock implements Clock {
         
     	scheduler = Executors.newSingleThreadScheduledExecutor();
     	
+    	JeroMQConnectToServer(context, host);
+    	
     	Future<?> syncFuture = scheduler.scheduleAtFixedRate(
 				syncWithJeroMQServer(), 
 				initDelayMS, 
 				periodMS, 
-				TimeUnit.MILLISECONDS);
-        
-    	JeroMQConnectToServer(context, host);
-
-    	//TODO
-    
+				TimeUnit.MILLISECONDS);   
     
     }
     
@@ -91,6 +86,9 @@ public class SynchronizedClock implements Clock {
      * 
      */
     private Runnable syncWithJeroMQServer() {
+    	
+    	
+    	// TODO
     	
 		return baseClock;
     	
