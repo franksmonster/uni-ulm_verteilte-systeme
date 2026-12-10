@@ -1,5 +1,9 @@
 package uulm.in.vs.ex5.task1;
 
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
 import org.zeromq.SocketType;
 import org.zeromq.ZContext;
 import org.zeromq.ZMQ;
@@ -10,24 +14,54 @@ import org.zeromq.ZMQ;
  */
 
 public class SynchronizedClock implements Clock {
+	
+	private ScheduledExecutorService scheduler;
+	
 	private BaseClock baseClock;
 	private int numReq = 0;
+	
 	private ZMQ.Socket socket = null;
 	
+	
+	/**
+	 * Initializes the Class and connects to the JeroMQ-Server and requests a timestamp.
+	 * 
+	 * @param context JeroMQContext
+	 * @param host Host-URL
+	 * @param numRequests Number of request per sync-cycle
+	 */
     public SynchronizedClock(ZContext context, String host, int numRequests) {
     	baseClock = new BaseClock();
     	numReq = numRequests;
+    	// Creates the scheduler instance.
+    	scheduler = Executors.newSingleThreadScheduledExecutor();
+    	
     	
     	JeroMQConnectToServer(context, host);
     	
+    	JeroMQRequestServerTime();
+    	
+    	//TODO
     }
 
+    /**
+     * Connects to the JeroMQ-Server but does not request a timestamp rigth 
+     * away but initializes the clock with start.
+     * 
+     * @param context
+     * @param host
+     * @param numRequests
+     * @param start
+     */
     public SynchronizedClock(ZContext context, String host, int numRequests, long start) {
         baseClock = new BaseClock(start);
         numReq = numRequests;
         
+    	scheduler = Executors.newSingleThreadScheduledExecutor();
+        
     	JeroMQConnectToServer(context, host);
 
+    	//TODO
     
     
     }
@@ -39,22 +73,69 @@ public class SynchronizedClock implements Clock {
     
     }
     
+    /**
+     * 
+     */
+    private void syncWithJeroMQServer() {
+    	
+    	
+    }
+    
+    /**
+     * Connects to the given JermoMQ-Server.
+     * 
+     * @param context: ZermoMQContext
+     * @param host: Host-URL
+     */
     private void JeroMQConnectToServer(ZContext context, String host) {
-    	try (context) {
+    	try {
     		socket = context.createSocket(SocketType.REQ);
     		socket.connect("tcp://" + host);
-    		
-    		// Soll in extra Funktion, nur Test:
-    		socket.send("Wieviel Uhr ham mas?".getBytes());
-    		
-    		System.out.println("Server-Uhrzeit: " + socket.recvStr());
+    		    		
+    	} catch (Exception e) {        	
+            System.err.println("[Exception] " + e.toString());
+            e.printStackTrace();
     	}
     }
     
-    private long JeroMQRequestServerTime() {
-    	long serverTime = 0;
+    /**
+     * Clean up JeroMQ after shutdown.
+     */
+    private void JeroMQCleanUp() {
+    	// First close JeroMQ-Socket.
+    	socket.close();
     	
-    	return serverTime;
+    	// TODO?
+    }    
+    
+    /**
+     * Requests a timestamp from the JeroMQ-Server and logs it.
+     * 
+     * @return serverTimeMS: server-timestamp in milliseconds.
+     */
+    private long JeroMQRequestServerTime() {
+    	// Random String works:
+    	String clientRequest = "hallo"; 
+    	
+    	String serverResponse;
+    	
+    	long serverTimeMS = 0;
+
+    	socket.send(clientRequest.getBytes());
+    	serverResponse = socket.recvStr();
+    	serverTimeMS = Long.parseLong(serverResponse);
+
+		// Log the response:
+		System.out.println("[Raw response] " + serverResponse);
+		
+		System.out.println("[ServerTime] " + 
+		    		String.format("%02d min, %02d sec", 
+		        	    TimeUnit.MILLISECONDS.toMinutes(serverTimeMS),
+		        	    TimeUnit.MILLISECONDS.toSeconds(serverTimeMS) - 
+		        	    TimeUnit.MINUTES.toSeconds(TimeUnit.MILLISECONDS.toMinutes(serverTimeMS))
+		        	));
+		
+    	return serverTimeMS;
     }
 }
 
