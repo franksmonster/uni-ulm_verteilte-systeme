@@ -17,8 +17,8 @@ import org.zeromq.ZMQ;
 public class SynchronizedClock implements Clock {
 
 	private ScheduledExecutorService scheduler;
-	private int initDelayMS = 200;
-	private int periodMS = 600;
+	private int initDelayMS = 100;
+	private int periodMS = 300;
 
 	private BaseClock baseClock;
 	private int numReq = 0;
@@ -36,25 +36,13 @@ public class SynchronizedClock implements Clock {
 	public SynchronizedClock(ZContext context, String host, int numRequests) {
 		baseClock = new BaseClock();
 		numReq = numRequests;
-		// Creates the scheduler instance.
-		scheduler = Executors.newSingleThreadScheduledExecutor();
-
+		
 		JeroMQConnectToServer(context, host);
 
-		JeroMQRequestServerTime();
+		baseClock.setTimeToFuture(JeroMQRequestServerTime());
 
-		Future<?> syncFuture = scheduler.scheduleAtFixedRate(() -> {
-			syncWithJeroMQServer_Cristian();
-		}, // ToDo was sind Runnables; Futures anschauen
-				initDelayMS, periodMS, TimeUnit.MILLISECONDS);
+		setUpScheduler();
 
-		try {
-			Thread.sleep(periodMS * numReq);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		} finally {
-			syncFuture.cancel(true);
-		}
 	}
 
 	/**
@@ -70,26 +58,22 @@ public class SynchronizedClock implements Clock {
 		baseClock = new BaseClock(start);
 		numReq = numRequests;
 
-		scheduler = Executors.newSingleThreadScheduledExecutor();
-
 		JeroMQConnectToServer(context, host);
 
-		Future<?> syncFuture = scheduler.scheduleAtFixedRate(() -> {
-			syncWithJeroMQServer_Cristian();
-		}, initDelayMS, periodMS, TimeUnit.MILLISECONDS);
-
-		try {
-			Thread.sleep(periodMS * numReq);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		} finally {
-			syncFuture.cancel(true);
-		}
+		setUpScheduler();
 
 	}
 
 	public long getTime() {
 		return baseClock.getTime();
+	}
+	
+	private void setUpScheduler() {
+		scheduler = Executors.newSingleThreadScheduledExecutor();
+		
+		Future<?> syncFuture = scheduler.scheduleAtFixedRate(() -> {
+			syncWithJeroMQServer_Cristian();
+		}, initDelayMS, periodMS, TimeUnit.MILLISECONDS);
 	}
 
 	/**
@@ -118,7 +102,7 @@ public class SynchronizedClock implements Clock {
 		// 7. Calculate difference.
 		long difference = targetTime - localTime;
 
-		System.out.println("Difference: " + difference + " ms");
+		//System.out.println("Difference: " + difference + " ms");
 
 		// 8. Adjust BaseClock.
 		long tolerance = 20;
@@ -158,7 +142,7 @@ public class SynchronizedClock implements Clock {
 	}
 
 	/**
-	 * Clean up JeroMQ after shutdown.
+	 * Clean up resources after shutdown.
 	 */
 	private void JeroMQCleanUp() {
 		// First close JeroMQ-Socket.
@@ -189,13 +173,13 @@ public class SynchronizedClock implements Clock {
 		serverResponse = socket.recvStr();
 		serverTimeMS = Long.parseLong(serverResponse);
 
-		// Log the response:
+		/* Log the response:
 		System.out.println("[Raw response] " + serverResponse);
 
 		System.out.println("[ServerTime] " + String.format("%02d min, %02d sec",
 				TimeUnit.MILLISECONDS.toMinutes(serverTimeMS), TimeUnit.MILLISECONDS.toSeconds(serverTimeMS)
 						- TimeUnit.MINUTES.toSeconds(TimeUnit.MILLISECONDS.toMinutes(serverTimeMS))));
-
+		*/
 		return serverTimeMS;
 	}
 }
