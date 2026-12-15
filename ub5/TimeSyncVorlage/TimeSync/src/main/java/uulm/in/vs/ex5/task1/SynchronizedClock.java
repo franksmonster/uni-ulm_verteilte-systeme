@@ -43,11 +43,10 @@ public class SynchronizedClock implements Clock {
 
 		JeroMQRequestServerTime();
 
-		Future<?> syncFuture = scheduler.scheduleAtFixedRate( 
-				() -> {syncWithJeroMQServer_Cristian();}, // ToDo was sind Runnables; Futures anschauen 
-				initDelayMS, 
-				periodMS,
-				TimeUnit.MILLISECONDS);
+		Future<?> syncFuture = scheduler.scheduleAtFixedRate(() -> {
+			syncWithJeroMQServer_Cristian();
+		}, // ToDo was sind Runnables; Futures anschauen
+				initDelayMS, periodMS, TimeUnit.MILLISECONDS);
 
 		try {
 			Thread.sleep(periodMS * numReq);
@@ -75,11 +74,9 @@ public class SynchronizedClock implements Clock {
 
 		JeroMQConnectToServer(context, host);
 
-		Future<?> syncFuture = scheduler.scheduleAtFixedRate( 
-				() -> {syncWithJeroMQServer_Cristian();},
-				initDelayMS, 
-				periodMS,
-				TimeUnit.MILLISECONDS);
+		Future<?> syncFuture = scheduler.scheduleAtFixedRate(() -> {
+			syncWithJeroMQServer_Cristian();
+		}, initDelayMS, periodMS, TimeUnit.MILLISECONDS);
 
 		try {
 			Thread.sleep(periodMS * numReq);
@@ -92,7 +89,7 @@ public class SynchronizedClock implements Clock {
 	}
 
 	public long getTime() {
-	    return baseClock.getTime();
+		return baseClock.getTime();
 	}
 
 	/**
@@ -100,23 +97,47 @@ public class SynchronizedClock implements Clock {
 	 */
 	private void syncWithJeroMQServer_Cristian() {
 
-		// Get time before request.
+		// 1. Time before request.
 		long t1Local = System.nanoTime();
-		// Get time from server.
+
+		// 2. Request server time.
 		long tServer = JeroMQRequestServerTime();
-		// Get time after request.
-		long t2Local = System.nanoTime(); 
-		// Calculate round-trip-time.
+
+		// 3. Time after request.
+		long t2Local = System.nanoTime();
+
+		// 4. RTT in milliseconds.
 		long rtt = TimeUnit.NANOSECONDS.toMillis(t2Local - t1Local);
-		// Calculate the correct time in Cristians algorithm.
+
+		// 5. Calculate target time.
 		long targetTime = tServer + rtt / 2;
 
-		// ToDo 
-		// Ganganpassung von BaseClock.
-		// Wielang? Wie verleichen? Wer setzt Gang wieder auf normal?
-		
-		
-		
+		// 6. Get local time of BaseClock.
+		long localTime = baseClock.getTime();
+
+		// 7. Calculate difference.
+		long difference = targetTime - localTime;
+
+		System.out.println("Difference: " + difference + " ms");
+
+		// 8. Adjust BaseClock.
+		long tolerance = 20;
+
+		if (difference > tolerance) {
+
+			// BaseClock too slow -> increase tickrate
+			baseClock.increaseSpeed();
+
+		} else if (difference < -tolerance) {
+
+			// BaseClock too fast -> decrease tickrate
+			baseClock.decreaseSpeed();
+
+		} else {
+
+			// BaseClock and Serverclock are the same -> set BaseClock to normal speed
+			baseClock.setNormalSpeed();
+		}
 	}
 
 	/**
