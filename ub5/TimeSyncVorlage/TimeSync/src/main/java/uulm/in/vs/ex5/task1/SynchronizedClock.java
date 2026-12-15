@@ -41,7 +41,7 @@ public class SynchronizedClock implements Clock {
 
 		baseClock.setTimeToFuture(JeroMQRequestServerTime());
 
-		setUpScheduler();
+		startSyncronization();
 
 	}
 
@@ -60,7 +60,7 @@ public class SynchronizedClock implements Clock {
 
 		JeroMQConnectToServer(context, host);
 
-		setUpScheduler();
+		startSyncronization();
 
 	}
 
@@ -68,12 +68,19 @@ public class SynchronizedClock implements Clock {
 		return baseClock.getTime();
 	}
 	
-	private void setUpScheduler() {
+	private void startSyncronization() {
 		scheduler = Executors.newSingleThreadScheduledExecutor();
 		
 		Future<?> syncFuture = scheduler.scheduleAtFixedRate(() -> {
 			syncWithJeroMQServer_Cristian();
 		}, initDelayMS, periodMS, TimeUnit.MILLISECONDS);
+		
+		try {
+			Thread.sleep(numReq * periodMS);
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 
 	/**
