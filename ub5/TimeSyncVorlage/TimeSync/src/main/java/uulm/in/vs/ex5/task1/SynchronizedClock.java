@@ -17,8 +17,8 @@ import org.zeromq.ZMQ;
 public class SynchronizedClock implements Clock {
 
 	private ScheduledExecutorService scheduler;
-	private int initDelayMS = 0;
-	private int periodMS = 1000;
+	private int initDelayMS = 200;
+	private int periodMS = 600;
 
 	private BaseClock baseClock;
 	private int numReq = 0;
@@ -43,13 +43,18 @@ public class SynchronizedClock implements Clock {
 
 		JeroMQRequestServerTime();
 
-		Future<?> syncFuture = scheduler.scheduleAtFixedRate(syncWithJeroMQServer(), initDelayMS, periodMS,
+		Future<?> syncFuture = scheduler.scheduleAtFixedRate( 
+				() -> {syncWithJeroMQServer_Cristian();}, // ToDo was sind Runnables; Futures anschauen 
+				initDelayMS, 
+				periodMS,
 				TimeUnit.MILLISECONDS);
 
 		try {
 			Thread.sleep(periodMS * numReq);
 		} catch (InterruptedException e) {
 			e.printStackTrace();
+		} finally {
+			syncFuture.cancel(true);
 		}
 	}
 
@@ -70,36 +75,48 @@ public class SynchronizedClock implements Clock {
 
 		JeroMQConnectToServer(context, host);
 
-		Future<?> syncFuture = scheduler.scheduleAtFixedRate(syncWithJeroMQServer(), initDelayMS, periodMS,
+		Future<?> syncFuture = scheduler.scheduleAtFixedRate( 
+				() -> {syncWithJeroMQServer_Cristian();},
+				initDelayMS, 
+				periodMS,
 				TimeUnit.MILLISECONDS);
 
 		try {
 			Thread.sleep(periodMS * numReq);
 		} catch (InterruptedException e) {
 			e.printStackTrace();
+		} finally {
+			syncFuture.cancel(true);
 		}
 
 	}
 
 	public long getTime() {
-		return 0;
-		// TODO
-
+	    return baseClock.getTime();
 	}
 
 	/**
 	 * TODO
 	 */
-	private Runnable syncWithJeroMQServer() {
+	private void syncWithJeroMQServer_Cristian() {
 
-		long currentLocalTime = System.nanoTime();
+		// Get time before request.
+		long t1Local = System.nanoTime();
+		// Get time from server.
+		long tServer = JeroMQRequestServerTime();
+		// Get time after request.
+		long t2Local = System.nanoTime(); 
+		// Calculate round-trip-time.
+		long rtt = TimeUnit.NANOSECONDS.toMillis(t2Local - t1Local);
+		// Calculate the correct time in Cristians algorithm.
+		long targetTime = tServer + rtt / 2;
 
-		System.out.println("=======================");
-		System.out.println("Local time in ns: " + currentLocalTime);
-		System.out.println("=======================");
-
-		return baseClock;
-
+		// ToDo 
+		// Ganganpassung von BaseClock.
+		// Wielang? Wie verleichen? Wer setzt Gang wieder auf normal?
+		
+		
+		
 	}
 
 	/**
