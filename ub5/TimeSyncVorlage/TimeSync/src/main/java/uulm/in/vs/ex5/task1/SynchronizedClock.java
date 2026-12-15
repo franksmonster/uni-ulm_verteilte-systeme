@@ -17,8 +17,8 @@ import org.zeromq.ZMQ;
 public class SynchronizedClock implements Clock {
 
 	private ScheduledExecutorService scheduler;
-	private int initDelayMS = 100;
-	private int periodMS = 300;
+	private int initDelayMS = 200;
+	private int periodMS = 500;
 
 	private BaseClock baseClock;
 	private int numReq = 0;
@@ -152,10 +152,11 @@ public class SynchronizedClock implements Clock {
 	 * Clean up resources after shutdown.
 	 */
 	private void JeroMQCleanUp() {
-		// First close JeroMQ-Socket.
+		// Shutdown scheduler.
+		scheduler.shutdown();
+		// Close JeroMQ-Socket.
 		socket.close();
 
-		// TODO?
 	}
 
 	/**
