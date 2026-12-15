@@ -17,7 +17,7 @@ import org.zeromq.ZMQ;
 public class SynchronizedClock implements Clock {
 
 	private ScheduledExecutorService scheduler;
-	private int initDelayMS = 200;
+	private int initDelayMS = 0;
 	private int periodMS = 500;
 
 	private BaseClock baseClock;
@@ -41,7 +41,7 @@ public class SynchronizedClock implements Clock {
 
 		baseClock.setTimeToFuture(JeroMQRequestServerTime());
 
-		startSyncronization();
+		syncronize();
 
 	}
 
@@ -60,7 +60,7 @@ public class SynchronizedClock implements Clock {
 
 		JeroMQConnectToServer(context, host);
 
-		startSyncronization();
+		syncronize();
 
 	}
 
@@ -68,7 +68,7 @@ public class SynchronizedClock implements Clock {
 		return baseClock.getTime();
 	}
 	
-	private void startSyncronization() {
+	private void syncronize() {
 		scheduler = Executors.newSingleThreadScheduledExecutor();
 		
 		Future<?> syncFuture = scheduler.scheduleAtFixedRate(() -> {
