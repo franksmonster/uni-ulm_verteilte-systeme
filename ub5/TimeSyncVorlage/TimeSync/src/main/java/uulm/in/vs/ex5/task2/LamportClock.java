@@ -1,52 +1,52 @@
 package uulm.in.vs.ex5.task2;
 
-public class LamportClock implements Comparable<LamportClock>{
-        // TODO
+public class LamportClock implements Comparable<LamportClock> {
+	private long time;
 
-    public LamportClock() {
-        // TODO
-    }
+	public LamportClock() {
+		time = 0;
+	}
 
-    public LamportClock(long init) {
-        // TODO
-    }
+	public LamportClock(long init) {
+		time = init;
+	}
 
-    public long getTime() {
-		return 0;
-        // TODO
-    }
+	public long getTime() {
+		return time;
+	}
 
-    /**
-    * Also returns incremented time.
-    */
-    public long increment() {
-		return 0;
-        // TODO
-    }
+	/**
+	 * Also returns incremented time.
+	 */
+	public long increment() {
+		return ++time;
+	}
 
-    public long merge(LamportClock b) {
-		return 0;
-        // TODO
-    }
+	public long merge(LamportClock b) {
+		if (b.getTime() > this.time) {
+			this.time = b.getTime();
+		}
 
-    public static LamportClock merge(LamportClock a, LamportClock b) {
-		return b;
-        // TODO
-    }
+		return increment();
+	}
 
-    public static int compare(LamportClock a, LamportClock b) {
-		return 0;
-        // TODO
-    }
+	public static LamportClock merge(LamportClock a, LamportClock b) {
+		long time = Math.max(a.getTime(), b.getTime());
+		LamportClock mergedLC = new LamportClock(time);
+		mergedLC.increment();
+		return mergedLC;
+	}
 
-    public boolean equals(LamportClock b) {
-		return false;
-        // TODO
-    }
+	public static int compare(LamportClock a, LamportClock b) {
+		return Long.compare(a.getTime(), b.getTime());
+	}
 
-    @Override
-    public int compareTo(LamportClock l) {
-		return 0;
-        // TODO
-    }
+	public boolean equals(LamportClock b) {
+		return this.time == b.getTime();
+	}
+
+	@Override
+	public int compareTo(LamportClock l) {
+		return compare(this, l);
+	}
 }
