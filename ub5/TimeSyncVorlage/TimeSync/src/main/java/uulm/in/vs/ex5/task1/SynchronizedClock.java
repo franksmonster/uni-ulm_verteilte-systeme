@@ -68,6 +68,10 @@ public class SynchronizedClock implements Clock {
 		return baseClock.getTime();
 	}
 	
+	
+	/*
+	 * Starts the synchronization process.
+	 */
 	private void syncronize() {
 		scheduler = Executors.newSingleThreadScheduledExecutor();
 		
@@ -78,13 +82,12 @@ public class SynchronizedClock implements Clock {
 		try {
 			Thread.sleep(numReq * periodMS);
 		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 	}
 
 	/**
-	 * TODO
+	 * Cristans algorithm.
 	 */
 	private void syncWithJeroMQServer_Cristian() {
 
